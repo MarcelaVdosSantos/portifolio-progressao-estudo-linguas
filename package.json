@@ -1,0 +1,16 @@
+{
+  "name": "portifolio-progressao-estudo-linguas",
+  "version": "1.0.0",
+  "description": "API de progressão de estudos de línguas com objetivos semanais e autenticação JWT.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node src/server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "jsonwebtoken": "^9.0.0",
+    "swagger-ui-express": "^5.0.1",
+    "uuid": "^9.0.0"
+  }
+}
