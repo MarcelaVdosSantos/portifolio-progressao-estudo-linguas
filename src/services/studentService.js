@@ -15,15 +15,15 @@ function validateObjectivePayload(payload) {
     return 'Título do objetivo é obrigatório';
   }
 
-  if (!payload.dayOfWeek || !VALID_DAYS.includes(payload.dayOfWeek.toLowerCase())) {
+  if (!payload.dayOfWeek || typeof payload.dayOfWeek !== 'string' || !VALID_DAYS.includes(payload.dayOfWeek.toLowerCase())) {
     return 'Dia da semana inválido';
   }
 
-  if (!payload.pillar || !VALID_PILLARS.includes(payload.pillar.toLowerCase())) {
+  if (!payload.pillar || typeof payload.pillar !== 'string' || !VALID_PILLARS.includes(payload.pillar.toLowerCase())) {
     return 'Pilar inválido';
   }
 
-  if (!payload.status || !VALID_STATUS.includes(payload.status)) {
+  if (!payload.status || typeof payload.status !== 'string' || !VALID_STATUS.includes(payload.status)) {
     return 'Status inválido';
   }
 

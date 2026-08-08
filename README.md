@@ -54,3 +54,36 @@ http://localhost:3000/api/docs
 
 - Esta API usa armazenamento em memória, então todos os dados são perdidos ao reiniciar o servidor.
 - O token JWT deve ser enviado no cabeçalho `Authorization: Bearer <token>`.
+
+## Testes automatizados
+
+Os testes estão localizados na pasta `test` e cobrem os seguintes fluxos:
+
+- Registro de aluno (`test/authRegister.test.js`)
+- Login de aluno (`test/authLogin.test.js`)
+- Criação de objetivos (`test/addObjective.test.js`)
+- Listagem de objetivos (`test/listObjectives.test.js`)
+- Edição de objetivos (`test/updateObjective.test.js`)
+- Cálculo de progresso semanal (`test/weeklyProgress.test.js`)
+- Cálculo de progresso mensal (`test/monthlyProgress.test.js`)
+- Validação do Swagger UI (`test/swagger.test.js`)
+- Rota inexistente retornando `404` (`test/notFound.test.js`)
+
+Para executar os testes:
+
+```bash
+npm install
+npm test
+```
+
+Para gerar o relatório mochawesome:
+
+```bash
+npm run test:report
+```
+
+O relatório será salvo em `reports/mochawesome/mocha-report.html`.
+
+## Integração CI/CD
+
+A pipeline de GitHub Actions está configurada em `.github/workflows/ci.yml`. Ela instala dependências, executa a suíte de testes e gera o relatório mochawesome para análise na esteira.
