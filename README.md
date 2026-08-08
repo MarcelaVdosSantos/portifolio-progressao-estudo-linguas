@@ -1,4 +1,6 @@
 # Portfólio Progressão de Estudo de Línguas
+ 
+[![CI](https://github.com/MarcelaVdosSantos/portifolio-progressao-estudo-linguas/actions/workflows/ci.yml/badge.svg)](https://github.com/MarcelaVdosSantos/portifolio-progressao-estudo-linguas/actions)
 
 API REST construída em Node.js com Express para gerenciar alunos, objetivos semanais de estudo e cálculo de progresso. A autenticação é feita com token JWT e os dados são armazenados em memória para facilitar testes e prototipagem.
 
@@ -82,7 +84,20 @@ Para gerar o relatório mochawesome:
 npm run test:report
 ```
 
-O relatório será salvo em `reports/mochawesome/mocha-report.html`.
+O relatório será salvo em `reports/mochawesome-report/mochawesome-report.html`.
+
+## Relatório de Testes
+
+- Local (após executar o comando de relatório): `reports/mochawesome-report/mochawesome-report.html`
+- Para abrir localmente no Windows:
+
+```bash
+start reports\\mochawesome-report\\mochawesome-report.html
+```
+
+- Em CI (GitHub Actions): o workflow `CI` gera o relatório e faz upload do diretório `reports/mochawesome-report` como artefato de build. Acesse a aba "Actions" no repositório, selecione a execução do workflow e baixe o artefato `mochawesome-report`.
+
+> Observação: publicar automaticamente o relatório (por exemplo em GitHub Pages ou S3) pode ser adicionada ao workflow se desejar.
 
 ## Integração CI/CD
 
