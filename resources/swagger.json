@@ -1,0 +1,445 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "API de Progressão de Estudo de Línguas",
+    "version": "1.0.0",
+    "description": "API REST para cadastrar alunos, objetivos semanais e calcular progresso com autenticação JWT."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000",
+      "description": "Servidor local"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "StudentRegister": {
+        "type": "object",
+        "required": ["name", "email", "password"],
+        "properties": {
+          "name": {"type": "string"},
+          "email": {"type": "string", "format": "email"},
+          "password": {"type": "string"}
+        }
+      },
+      "StudentLogin": {
+        "type": "object",
+        "required": ["email", "password"],
+        "properties": {
+          "email": {"type": "string", "format": "email"},
+          "password": {"type": "string"}
+        }
+      },
+      "AuthenticationResponse": {
+        "type": "object",
+        "properties": {
+          "token": {"type": "string"},
+          "student": {
+            "type": "object",
+            "properties": {
+              "id": {"type": "string"},
+              "name": {"type": "string"},
+              "email": {"type": "string", "format": "email"}
+            }
+          }
+        }
+      },
+      "StudentResponse": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string"},
+          "name": {"type": "string"},
+          "email": {"type": "string", "format": "email"}
+        }
+      },
+      "ObjectiveInput": {
+        "type": "object",
+        "required": ["title", "dayOfWeek", "pillar", "status"],
+        "properties": {
+          "title": {"type": "string"},
+          "dayOfWeek": {"type": "string", "description": "domingo, segunda, terca, quarta, quinta, sexta, sabado"},
+          "pillar": {"type": "string", "description": "leitura, pronuncia, vocabulario, escrita"},
+          "status": {"type": "string", "description": "Não iniciado, Concluído, Cancelado"},
+          "date": {"type": "string", "format": "date-time"}
+        }
+      },
+      "ObjectiveResponse": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string"},
+          "studentId": {"type": "string"},
+          "dayOfWeek": {"type": "string"},
+          "pillar": {"type": "string"},
+          "title": {"type": "string"},
+          "status": {"type": "string"},
+          "date": {"type": "string", "format": "date-time"},
+          "createdAt": {"type": "string", "format": "date-time"},
+          "updatedAt": {"type": "string", "format": "date-time"}
+        }
+      },
+      "ObjectiveListResponse": {
+        "type": "object",
+        "properties": {
+          "objectives": {
+            "type": "array",
+            "items": {"$ref": "#/components/schemas/ObjectiveResponse"}
+          }
+        }
+      },
+      "ProgressResponse": {
+        "type": "object",
+        "properties": {
+          "progress": {"type": "integer"},
+          "totalObjectives": {"type": "integer"},
+          "completedObjectives": {"type": "integer"},
+          "canceledObjectives": {"type": "integer"}
+        }
+      },
+      "MonthlyProgressResponse": {
+        "allOf": [
+          {"$ref": "#/components/schemas/ProgressResponse"},
+          {
+            "type": "object",
+            "properties": {
+              "month": {"type": "integer"},
+              "year": {"type": "integer"}
+            }
+          }
+        ]
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "message": {"type": "string"}
+        }
+      }
+    }
+  },
+  "paths": {
+    "/auth/register": {
+      "post": {
+        "summary": "Cadastrar um novo aluno",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {"$ref": "#/components/schemas/StudentRegister"}
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Aluno cadastrado com sucesso",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/StudentResponse"}
+              }
+            }
+          },
+          "400": {
+            "description": "Erro de validação ou e-mail já cadastrado",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/ErrorResponse"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "summary": "Autenticar aluno e obter token JWT",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {"$ref": "#/components/schemas/StudentLogin"}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Autenticação bem-sucedida",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/AuthenticationResponse"}
+              }
+            }
+          },
+          "401": {
+            "description": "Credenciais inválidas",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/ErrorResponse"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/students/{studentId}/objectives": {
+      "post": {
+        "summary": "Cadastrar um objetivo semanal do aluno",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {
+            "name": "studentId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string"}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {"$ref": "#/components/schemas/ObjectiveInput"}
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Objetivo cadastrado",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/ObjectiveResponse"}
+              }
+            }
+          },
+          "400": {
+            "description": "Erro de validação ou limite de objetivos atingido",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/ErrorResponse"}
+              }
+            }
+          },
+          "401": {
+            "description": "Token ausente ou inválido",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/ErrorResponse"}
+              }
+            }
+          },
+          "403": {
+            "description": "Acesso negado ao recurso do aluno",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/ErrorResponse"}
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "Listar objetivos do aluno",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {
+            "name": "studentId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string"}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista de objetivos",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/ObjectiveListResponse"}
+              }
+            }
+          },
+          "401": {
+            "description": "Token ausente ou inválido",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/ErrorResponse"}
+              }
+            }
+          },
+          "403": {
+            "description": "Acesso negado ao recurso do aluno",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/ErrorResponse"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/students/{studentId}/objectives/{objectiveId}": {
+      "put": {
+        "summary": "Editar objetivo do aluno",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {
+            "name": "studentId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string"}
+          },
+          {
+            "name": "objectiveId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string"}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {"$ref": "#/components/schemas/ObjectiveInput"}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Objetivo atualizado",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/ObjectiveResponse"}
+              }
+            }
+          },
+          "400": {
+            "description": "Erro de validação ou objetivo não editável",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/ErrorResponse"}
+              }
+            }
+          },
+          "401": {
+            "description": "Token ausente ou inválido",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/ErrorResponse"}
+              }
+            }
+          },
+          "403": {
+            "description": "Acesso negado ao recurso do aluno",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/ErrorResponse"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/students/{studentId}/progress/weekly": {
+      "get": {
+        "summary": "Obter percentual evolutivo semanal",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {
+            "name": "studentId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string"}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Progresso semanal",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/ProgressResponse"}
+              }
+            }
+          },
+          "401": {
+            "description": "Token ausente ou inválido",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/ErrorResponse"}
+              }
+            }
+          },
+          "403": {
+            "description": "Acesso negado ao recurso do aluno",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/ErrorResponse"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/students/{studentId}/progress/monthly": {
+      "get": {
+        "summary": "Obter percentual evolutivo mensal",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {
+            "name": "studentId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string"}
+          },
+          {
+            "name": "month",
+            "in": "query",
+            "required": true,
+            "schema": {"type": "integer", "minimum": 1, "maximum": 12}
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "required": true,
+            "schema": {"type": "integer"}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Progresso mensal",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/MonthlyProgressResponse"}
+              }
+            }
+          },
+          "400": {
+            "description": "Mês ou ano não informado",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/ErrorResponse"}
+              }
+            }
+          },
+          "401": {
+            "description": "Token ausente ou inválido",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/ErrorResponse"}
+              }
+            }
+          },
+          "403": {
+            "description": "Acesso negado ao recurso do aluno",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/ErrorResponse"}
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

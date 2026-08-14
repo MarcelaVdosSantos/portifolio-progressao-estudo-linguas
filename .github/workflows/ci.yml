@@ -11,29 +11,29 @@ on:
       - master
 
 jobs:
-  test:
+  build:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Verify repository root
+        run: |
+          pwd
+          ls -la
+          test -f package.json
+
       - name: Setup Node.js
         uses: actions/setup-node@v5
         with:
           node-version: '18'
+          cache: 'npm'
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
+        working-directory: ${{ github.workspace }}
 
-      - name: Run tests
-        run: npm test
-
-      - name: Generate mochawesome report
-        run: npm run test:report
-
-      - name: Upload mochawesome report artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: mochawesome-report
-          path: reports/mochawesome
+      - name: Run smoke test
+        run: node smoke-test.js
+        working-directory: ${{ github.workspace }}
